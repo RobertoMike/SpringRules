@@ -2,8 +2,7 @@ package io.github.robertomike.jakidate.utils
 
 import jakarta.validation.ConstraintValidatorContext
 import java.lang.reflect.Field
-import kotlin.reflect.KFunction
-import kotlin.reflect.full.declaredFunctions
+import java.lang.reflect.Method
 
 /**
  * Utility class for working with constraint validation messages.
@@ -21,7 +20,7 @@ class MessageUtil(private val context: ConstraintValidatorContext) {
     /**
      * The function used to add message parameters to the constraint validation context.
      */
-    private var addParameterFunction: KFunction<*>? = null
+    private var addParameterMethod: Method? = null
 
     /**
      * Resets the default constraint validation message.
@@ -66,13 +65,26 @@ class MessageUtil(private val context: ConstraintValidatorContext) {
      * @param parameters the parameters to be added
      */
     fun addParameters(vararg parameters: Pair<String, Any>) {
-        val function = addParameterFunction ?: context::class.declaredFunctions
-            .firstOrNull { it.name == "addMessageParameter" }
+        if (parameters.isEmpty()) return
+        val method = addParameterMethod ?: findAddParameterMethod(context.javaClass)?.also { addParameterMethod = it }
 
-        function?.let {
-            parameters.forEach {
-                function.call(context, it.first, it.second)
-            }
+        method?.let {
+            parameters.forEach { method.invoke(context, it.first, it.second) }
+        }
+    }
+
+    private companion object {
+        /**
+         * Finds `addMessageParameter(String, Object)` (Hibernate Validator's context) by its exact signature.
+         *
+         * Hibernate Validator 9.1.6 added an overload with a third argument, so matching by name alone can pick the
+         * wrong one ("Callable expects 4 arguments, but 3 were provided"). A context without the method (another
+         * provider) gets no parameters, as before.
+         */
+        fun findAddParameterMethod(type: Class<*>): Method? = try {
+            type.getMethod("addMessageParameter", String::class.java, Any::class.java)
+        } catch (_: NoSuchMethodException) {
+            null
         }
     }
 

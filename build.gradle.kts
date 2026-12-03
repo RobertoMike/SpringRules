@@ -8,7 +8,7 @@ plugins {
 }
 
 group = "io.github.robertomike"
-version = "3.0.0"
+version = "3.0.1"
 
 // Specifies the Java version used to build the project
 java {
@@ -30,7 +30,7 @@ dependencies {
 
     api("jakarta.validation:jakarta.validation-api:$jakartaVersion")
 
-    testImplementation("org.hibernate.validator:hibernate-validator:9.1.3.Final")
+    testImplementation("org.hibernate.validator:hibernate-validator:9.1.6.Final")
     testImplementation("org.glassfish.expressly:expressly:6.0.0")
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
     testImplementation("org.yaml:snakeyaml:2.7")
