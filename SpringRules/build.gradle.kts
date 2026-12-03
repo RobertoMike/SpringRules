@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "io.github.robertomike"
-version = "3.0.0"
+version = "3.0.1"
 
 repositories {
     mavenCentral()
@@ -25,12 +25,12 @@ kotlin {
     }
 }
 
-val springBootVersion = "4.1.1"
-val springVersion = "7.0.8"
+val springBootVersion = "4.1.3"
+val springVersion = "7.0.11"
 
 dependencies {
     implementation(project(":"))
-    implementation("org.hibernate.validator:hibernate-validator:9.1.3.Final")
+    implementation("org.hibernate.validator:hibernate-validator:9.1.6.Final")
 
     api("org.springframework:spring-web:${springVersion}")
     api("org.springframework:spring-context:$springVersion")
