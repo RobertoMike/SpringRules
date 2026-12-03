@@ -80,11 +80,28 @@ class MessageUtil(private val context: ConstraintValidatorContext) {
          * Hibernate Validator 9.1.6 added an overload with a third argument, so matching by name alone can pick the
          * wrong one ("Callable expects 4 arguments, but 3 were provided"). A context without the method (another
          * provider) gets no parameters, as before.
+         *
+         * The method is taken from an interface first (`HibernateConstraintValidatorContext`, exported): the
+         * implementing class lives in a package Hibernate Validator does not export, so on the module path invoking
+         * the method found on it throws `IllegalAccessException`. The class itself is the fallback, for a context
+         * that declares the method without an interface.
          */
-        fun findAddParameterMethod(type: Class<*>): Method? = try {
+        fun findAddParameterMethod(type: Class<*>): Method? =
+            interfacesOf(type).firstNotNullOfOrNull { lookup(it) } ?: lookup(type)
+
+        private fun lookup(type: Class<*>): Method? = try {
             type.getMethod("addMessageParameter", String::class.java, Any::class.java)
         } catch (_: NoSuchMethodException) {
             null
+        }
+
+        private fun interfacesOf(type: Class<*>): Sequence<Class<*>> {
+            val seen = LinkedHashSet<Class<*>>()
+            fun visit(iface: Class<*>) {
+                if (seen.add(iface)) iface.interfaces.forEach(::visit)
+            }
+            generateSequence(type) { it.superclass }.forEach { c -> c.interfaces.forEach(::visit) }
+            return seen.asSequence()
         }
     }
 
